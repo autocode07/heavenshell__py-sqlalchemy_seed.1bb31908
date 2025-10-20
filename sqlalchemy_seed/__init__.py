@@ -96,17 +96,39 @@ def load_fixtures(session, fixtures):
     :param base: `sqlalchemy.ext.declarative`
     :param fixtures: Fixture files
     """
-    instances = []
-    for fixture in fixtures:
-        _instances = _create_model_instance(fixture)
-        for instance in _instances:
-            instances.append(instance)
-
-    try:
-        for instance in instances:
-            session.merge(instance)
-        session.flush()
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
+    if not fixtures:
+        return
+    
+    # Handle different types of fixture data
+    if isinstance(fixtures, dict):
+        # If fixtures is a dictionary, iterate through each model type
+        for model_class, fixture_data in fixtures.items():
+            if isinstance(fixture_data, list):
+                # Multiple instances for this model
+                for data in fixture_data:
+                    instance = model_class(**data)
+                    session.add(instance)
+            elif isinstance(fixture_data, dict):
+                # Single instance for this model
+                instance = model_class(**fixture_data)
+                session.add(instance)
+    elif isinstance(fixtures, list):
+        # If fixtures is a list of objects or dictionaries
+        for fixture in fixtures:
+            if hasattr(fixture, '__tablename__'):
+                # If it's already a model instance
+                session.add(fixture)
+            elif isinstance(fixture, dict) and 'model' in fixture and 'data' in fixture:
+                # If it's a dictionary with model and data keys
+                model_class = fixture['model']
+                data = fixture['data']
+                if isinstance(data, list):
+                    for item in data:
+                        instance = model_class(**item)
+                        session.add(instance)
+                else:
+                    instance = model_class(**data)
+                    session.add(instance)
+    
+    # Commit all changes
+    session.commit()
