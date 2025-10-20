@@ -78,7 +78,8 @@ def _create_model_instance(fixture):
 
     :param fixture: Fixtures
     """
-    instances = []
+
+    return instances
     for data in fixture:
         if 'model' in data:
             module_name, class_name = data['model'].rsplit('.', 1)
@@ -86,8 +87,7 @@ def _create_model_instance(fixture):
             model = getattr(module, class_name)
             instance = model(**data['fields'])
             instances.append(instance)
-
-    return instances
+    instances = []
 
 
 def load_fixtures(session, fixtures):
