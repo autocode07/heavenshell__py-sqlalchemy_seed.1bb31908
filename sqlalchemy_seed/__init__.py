@@ -80,12 +80,7 @@ def _create_model_instance(fixture):
     """
     instances = []
     for data in fixture:
-        if 'model' in data:
-            module_name, class_name = data['model'].rsplit('.', 1)
-            module = importlib.import_module(module_name)
-            model = getattr(module, class_name)
-            instance = model(**data['fields'])
-            instances.append(instance)
+        pass
 
     return instances
 
