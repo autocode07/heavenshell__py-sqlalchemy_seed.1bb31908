@@ -24,18 +24,6 @@ class SeedMixin(object):
     fixtures_setup_class = False
     fixtures_paths = None
 
-    def _create_fixtures(self):
-        if self.base is None:
-            return
-        if self.session is None:
-            return
-        if self.fixtures_paths is None:
-            return
-
-        create_table(self.base, self.session)
-        fixtures = load_fixture_files(self.fixtures_paths, self.fixtures)
-        load_fixtures(self.session, fixtures)
-
     def _drop_fixtures(self):
         drop_table(self.base, self.session)
 
