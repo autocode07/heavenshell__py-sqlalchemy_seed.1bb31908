@@ -50,9 +50,8 @@ class SeedMixin(object):
             cls._drop_fixtures(cls)
 
     def setUp(self):
-        if self.fixtures_setup_class is True:
-            return
-        self._create_fixtures()
+        """TODO: Implement this function"""
+        pass
 
     def tearDown(self):
         if self.fixtures_setup_class is True:
