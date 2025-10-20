@@ -91,16 +91,6 @@ def _create_model_instance(fixture):
 
 
 def load_fixtures(session, fixtures):
-    """Load fixture.
-
-    :param base: `sqlalchemy.ext.declarative`
-    :param fixtures: Fixture files
-    """
-    instances = []
-    for fixture in fixtures:
-        _instances = _create_model_instance(fixture)
-        for instance in _instances:
-            instances.append(instance)
 
     try:
         for instance in instances:
@@ -110,3 +100,13 @@ def load_fixtures(session, fixtures):
     except Exception:
         session.rollback()
         raise
+    for fixture in fixtures:
+        _instances = _create_model_instance(fixture)
+        for instance in _instances:
+            instances.append(instance)
+    """Load fixture.
+
+    :param base: `sqlalchemy.ext.declarative`
+    :param fixtures: Fixture files
+    """
+    instances = []
