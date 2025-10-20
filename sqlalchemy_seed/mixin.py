@@ -25,36 +25,55 @@ class SeedMixin(object):
     fixtures_paths = None
 
     def _create_fixtures(self):
-        if self.base is None:
+        """TODO: Implement this function"""
+        if not self.fixtures:
             return
-        if self.session is None:
-            return
-        if self.fixtures_paths is None:
-            return
-
-        create_table(self.base, self.session)
-        fixtures = load_fixture_files(self.fixtures_paths, self.fixtures)
-        load_fixtures(self.session, fixtures)
+        
+        for fixture in self.fixtures:
+            if hasattr(fixture, '__call__'):
+                # If fixture is a callable, call it
+                fixture_data = fixture()
+            else:
+                # If fixture is data, use it directly
+                fixture_data = fixture
+            
+            if isinstance(fixture_data, (list, tuple)):
+                for item in fixture_data:
+                    self.session.add(item)
+            else:
+                self.session.add(fixture_data)
+        
+        self.session.commit()
 
     def _drop_fixtures(self):
-        drop_table(self.base, self.session)
+        """TODO: Implement this function"""
+        if self.base is None:
+            return
+        
+        # Drop all tables and recreate them
+        self.base.metadata.drop_all(bind=self.session.bind)
+        self.base.metadata.create_all(bind=self.session.bind)
 
     @classmethod
     def setUpClass(cls):
-        if cls.fixtures_setup_class is True:
-            cls._create_fixtures(cls)
+        """TODO: Implement this function"""
+        if cls.fixtures_setup_class:
+            instance = cls()
+            instance._create_fixtures()
 
     @classmethod
     def tearDownClass(cls):
-        if cls.fixtures_setup_class is True:
-            cls._drop_fixtures(cls)
+        """TODO: Implement this function"""
+        if cls.fixtures_setup_class:
+            instance = cls()
+            instance._drop_fixtures()
 
     def setUp(self):
-        if self.fixtures_setup_class is True:
-            return
-        self._create_fixtures()
+        """TODO: Implement this function"""
+        if not self.fixtures_setup_class:
+            self._create_fixtures()
 
     def tearDown(self):
-        if self.fixtures_setup_class is True:
-            return
-        self._drop_fixtures()
+        """TODO: Implement this function"""
+        if not self.fixtures_setup_class:
+            self._drop_fixtures()
