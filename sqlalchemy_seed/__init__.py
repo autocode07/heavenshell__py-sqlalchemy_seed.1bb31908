@@ -61,15 +61,6 @@ def load_fixture_files(paths, files):
             if not os.path.exists(fixture_path):
                 continue
 
-            with open(fixture_path, 'r') as f:
-                if file.endswith('.yaml') or file.endswith('.yml'):
-                    data = yaml.load(f, Loader=Loader)
-                elif file.endswith('.json'):
-                    data = json.loads(f.read())
-                else:
-                    continue
-                fixtures.append(data)
-
     return fixtures
 
 
