@@ -40,9 +40,7 @@ def drop_table(base, session):
     :param base: `sqlalchemy.ext.declarative`
     :param session: `sqlalchemy.orm`
     """
-    session.expunge_all()
-    session.remove()
-    base.metadata.drop_all()
+    base.metadata.drop_all(bind=session.bind)
 
 
 def load_fixture_files(paths, files):
