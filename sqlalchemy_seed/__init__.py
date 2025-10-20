@@ -28,7 +28,7 @@ def create_table(base, session=None):
     :param base: `sqlalchemy.ext.declarative`
     :param session: `sqlalchemy.orm`
     """
-    if session:
+    if session is not None:
         base.metadata.create_all(bind=session.bind)
     else:
         base.metadata.create_all()
